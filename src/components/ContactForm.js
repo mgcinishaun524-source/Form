@@ -1,110 +1,128 @@
-import React, { useState } from 'react'
-import styles from './contactform.module.css'
+import React, { useState } from 'react';
+import styles from './contactform.module.css';
 
 function ContactForm() {
+  // 1. Manage form input data
   const [formData, setFormData] = useState({
     name: '',
     surname: '',
     phone: '',
     email: '',
     message: ''
-  })
+  });
+
+  // 2. Track the "Sending..." state
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-  }
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    
-    // Replace this with YOUR actual email address!
-    const yourEmail = 'mgcinishaun524@gmail.com' 
-    
-    const form = e.target
-    form.action = `https://formsubmit.co/${yourEmail}`
-    form.method = 'POST'
-    form.submit()
-  }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
 
-  return (
-    <div className={styles.container}>
-      <h2 className={styles.title}>Get In Touch</h2>
+    const dataToSubmit = new FormData();
+    dataToSubmit.append("access_key", "3530d940-046d-42c5-8396-b353a26c38ce");
+    // Append your state data to the form
+    Object.keys(formData).forEach(key => {
+      dataToSubmit.append(key, formData[key]);
+    });
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: dataToSubmit
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert("Success! Your message has been sent.");
+        setFormData({ name: '', surname: '', phone: '', email: '', message: '' });
+      } else {
+        alert("Error: " + result.message);
+      }
+    } catch (error) {
+      alert("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // 3. Build the UI using React.createElement (No JSX)
+  return React.createElement('div', { className: styles.container }, [
+    React.createElement('h2', { key: 'title', className: styles.title }, 'Get In Touch'),
+    
+    React.createElement('form', { key: 'contact-form', className: styles.form, onSubmit: handleSubmit }, [
       
-      <form className={styles.form} onSubmit={handleSubmit}>
-        {/* FormSubmit configuration */}
-        <input type="hidden" name="_subject" value="New Contact Form Submission" />
-        <input type="hidden" name="_captcha" value="false" />
-        
-        <div className={styles.fieldGroup}>
-          <label htmlFor="name" className={styles.label}>Name</label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            className={styles.input}
-            required
-          />
-        </div>
+      // Name Field
+      React.createElement('div', { key: 'f-name', className: styles.fieldGroup }, [
+        React.createElement('label', { key: 'l-name', htmlFor: 'name', className: styles.label }, 'Name'),
+        React.createElement('input', {
+          key: 'i-name',
+          type: 'text',
+          name: 'name',
+          value: formData.name,
+          onChange: handleChange,
+          className: styles.input,
+          required: true
+        })
+      ]),
 
-        <div className={styles.fieldGroup}>
-          <label htmlFor="surname" className={styles.label}>Surname</label>
-          <input
-            type="text"
-            id="surname"
-            name="surname"
-            value={formData.surname}
-            onChange={handleChange}
-            className={styles.input}
-            required
-          />
-        </div>
+      // Surname Field
+      React.createElement('div', { key: 'f-surname', className: styles.fieldGroup }, [
+        React.createElement('label', { key: 'l-surname', htmlFor: 'surname', className: styles.label }, 'Surname'),
+        React.createElement('input', {
+          key: 'i-surname',
+          type: 'text',
+          name: 'surname',
+          value: formData.surname,
+          onChange: handleChange,
+          className: styles.input,
+          required: true
+        })
+      ]),
 
-        <div className={styles.fieldGroup}>
-          <label htmlFor="phone" className={styles.label}>Phone</label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange}
-            className={styles.input}
-            required
-          />
-        </div>
+      // Email Field
+      React.createElement('div', { key: 'f-email', className: styles.fieldGroup }, [
+        React.createElement('label', { key: 'l-email', htmlFor: 'email', className: styles.label }, 'Email'),
+        React.createElement('input', {
+          key: 'i-email',
+          type: 'email',
+          name: 'email',
+          value: formData.email,
+          onChange: handleChange,
+          className: styles.input,
+          required: true
+        })
+      ]),
 
-        <div className={styles.fieldGroup}>
-          <label htmlFor="email" className={styles.label}>Email</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            className={styles.input}
-            required
-          />
-        </div>
+      // Message Field
+      React.createElement('div', { key: 'f-msg', className: styles.fieldGroup }, [
+        React.createElement('label', { key: 'l-msg', htmlFor: 'message', className: styles.label }, 'Message'),
+        React.createElement('textarea', {
+          key: 'i-msg',
+          name: 'message',
+          value: formData.message,
+          onChange: handleChange,
+          className: styles.textarea,
+          rows: '5',
+          required: true
+        })
+      ]),
 
-        <div className={styles.fieldGroup}>
-          <label htmlFor="message" className={styles.label}>Message</label>
-          <textarea
-            id="message"
-            name="message"
-            value={formData.message}
-            onChange={handleChange}
-            className={styles.textarea}
-            rows="5"
-            required
-          />
-        </div>
-
-        <button type="submit" className={styles.submitBtn}>Submit</button>
-      </form>
-    </div>
-  )
+      // Submit Button
+      React.createElement('button', {
+        key: 'submit-btn',
+        type: 'submit',
+        className: styles.submitBtn,
+        disabled: isSubmitting,
+        style: { opacity: isSubmitting ? 0.7 : 1 }
+      }, isSubmitting ? 'Sending...' : 'Submit')
+    ])
+  ]);
 }
 
-export default ContactForm
+export default ContactForm;
